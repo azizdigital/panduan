@@ -1,4 +1,4 @@
-const CACHE = 'panduan-ibadah-v1';
+const CACHE = 'panduan-ibadah-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
@@ -21,6 +21,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  var sameOrigin = url.origin === location.origin;
 
   // Navigasi: cuba rangkaian, gagal -> index.html dari cache (offline)
   if (req.mode === 'navigate') {
@@ -34,7 +35,24 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  var sameOrigin = url.origin === location.origin;
+  // Audio: cache fail penuh (guna pathname sbg kunci, abaikan header Range)
+  // supaya offline berfungsi walaupun browser hantar Range request.
+  if (sameOrigin && url.pathname.indexOf('/audio/') !== -1) {
+    e.respondWith(
+      caches.match(url.pathname).then(function (cached) {
+        if (cached) return cached;
+        return fetch(url.pathname).then(function (r) {
+          if (r && r.status === 200) {
+            var cp = r.clone();
+            caches.open(CACHE).then(function (c) { c.put(url.pathname, cp); });
+          }
+          return r;
+        }).catch(function () { return caches.match(url.pathname); });
+      })
+    );
+    return;
+  }
+
   var fontHost = url.hostname.indexOf('googleapis.com') !== -1 || url.hostname.indexOf('gstatic.com') !== -1;
 
   // Cache-first; simpan ke cache untuk aset sendiri + font Google (offline)

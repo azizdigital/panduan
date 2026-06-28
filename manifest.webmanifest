@@ -3,7 +3,7 @@
   "short_name": "Ibadah",
   "description": "Panduan doa dalam solat, wirid & zikir selepas solat, dan doa-doa harian.",
   "lang": "ms",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
