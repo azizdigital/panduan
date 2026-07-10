@@ -1,4 +1,4 @@
-const CACHE = 'panduan-ibadah-v2';
+const CACHE = 'panduan-ibadah-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
@@ -37,7 +37,8 @@ self.addEventListener('fetch', function (e) {
 
   // Audio: cache fail penuh (guna pathname sbg kunci, abaikan header Range)
   // supaya offline berfungsi walaupun browser hantar Range request.
-  if (sameOrigin && url.pathname.indexOf('/audio/') !== -1) {
+  // Padan mana-mana .mp3 (folder audio/ atau mathurat-audio/).
+  if (sameOrigin && /\.mp3$/i.test(url.pathname)) {
     e.respondWith(
       caches.match(url.pathname).then(function (cached) {
         if (cached) return cached;
@@ -65,7 +66,7 @@ self.addEventListener('fetch', function (e) {
           caches.open(CACHE).then(function (c) { c.put(req, cp); });
         }
         return r;
-      }).catch(function () { return cached; });
+      }).catch(function () { return new Response('', { status: 504, statusText: 'Offline' }); });
     })
   );
 });

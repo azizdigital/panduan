@@ -1,7 +1,7 @@
 {
   "name": "Panduan Ibadah",
   "short_name": "Ibadah",
-  "description": "Panduan doa dalam solat, wirid & zikir selepas solat, dan doa-doa harian.",
+  "description": "Panduan doa dalam solat, wirid & zikir selepas solat, Al-Ma'thurat, dan doa-doa harian.",
   "lang": "ms",
   "start_url": "./",
   "scope": "./",
